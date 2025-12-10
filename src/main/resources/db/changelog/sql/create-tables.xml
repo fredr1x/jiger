@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1" author="jiger">
+        <comment>Create users table</comment>
+        <createTable tableName="users">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="password" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="profile_image_url" type="VARCHAR(500)"/>
+            <column name="role" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="jiger">
+        <comment>Create articles table</comment>
+        <createTable tableName="articles">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_articles_author"
+                             references="users(id)"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="3" author="jiger">
+        <comment>Create posts table</comment>
+        <createTable tableName="posts">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_posts_author"
+                             references="users(id)"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="4" author="jiger">
+        <comment>Create post_likes table</comment>
+        <createTable tableName="post_likes">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_post_likes_post"
+                             references="posts(id)"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_post_likes_user"
+                             references="users(id)"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+        <addUniqueConstraint tableName="post_likes"
+                             columnNames="post_id, user_id"
+                             constraintName="uk_post_user_like"/>
+    </changeSet>
+
+    <changeSet id="5" author="jiger">
+        <comment>Create comments table</comment>
+        <createTable tableName="comments">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="content" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="post_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_comments_post"
+                             references="posts(id)"/>
+            </column>
+            <column name="author_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_comments_author"
+                             references="users(id)"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="6" author="jiger">
+        <comment>Create user_subscriptions table</comment>
+        <createTable tableName="user_subscriptions">
+            <column name="subscriber_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_subscriptions_subscriber"
+                             references="users(id)"/>
+            </column>
+            <column name="subscribed_to_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_subscriptions_subscribed_to"
+                             references="users(id)"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="user_subscriptions"
+                       columnNames="subscriber_id, subscribed_to_id"/>
+    </changeSet>
+
+    <changeSet id="7" author="jiger">
+        <comment>Create user_saved_articles table</comment>
+        <createTable tableName="user_saved_articles">
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_saved_articles_user"
+                             references="users(id)"/>
+            </column>
+            <column name="article_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_saved_articles_article"
+                             references="articles(id)"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="user_saved_articles"
+                       columnNames="user_id, article_id"/>
+    </changeSet>
+
+    <changeSet id="8" author="jiger">
+        <comment>Create indexes for better performance</comment>
+        <createIndex tableName="articles" indexName="idx_articles_type">
+            <column name="type"/>
+        </createIndex>
+        <createIndex tableName="articles" indexName="idx_articles_created_at">
+            <column name="created_at"/>
+        </createIndex>
+        <createIndex tableName="posts" indexName="idx_posts_created_at">
+            <column name="created_at"/>
+        </createIndex>
+        <createIndex tableName="posts" indexName="idx_posts_author_id">
+            <column name="author_id"/>
+        </createIndex>
+        <createIndex tableName="posts" indexName="idx_posts_title">
+            <column name="title"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

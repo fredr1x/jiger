@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: jiger-postgres
+    environment:
+      POSTGRES_DB: jiger_db
+      POSTGRES_USER: jiger_user
+      POSTGRES_PASSWORD: jiger_password
+    ports:
+      - "5449:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - jiger-network
+
+  minio:
+    image: minio/minio:latest
+    container_name: jiger-minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - jiger-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jiger-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jiger_db
+      SPRING_DATASOURCE_USERNAME: jiger_user
+      SPRING_DATASOURCE_PASSWORD: jiger_password
+      MINIO_URL: http://minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+    depends_on:
+      - postgres
+      - minio
+    networks:
+      - jiger-network
+
+volumes:
+  postgres_data:
+  minio_data:
+
+networks:
+  jiger-network:
+    driver: bridge
